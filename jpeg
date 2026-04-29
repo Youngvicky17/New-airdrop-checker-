@@ -1,0 +1,33 @@
+require('dotenv').config();
+const { ethers } = require('ethers');
+const axios = require('axios');
+
+const provider = new ethers.JsonRpcProvider(process.env.RPC_URL);
+const wallet = process.env.WALLET;
+const apiKey = process.env.BASESCAN_API;
+
+async function getETHBalance() {
+    const balance = await provider.getBalance(wallet);
+    console.log(`ETH Balance: ${ethers.formatEther(balance)} ETH`);
+}
+
+async function getTransactionCount() {
+    const txCount = await provider.getTransactionCount(wallet);
+    console.log(`Transaction Count: ${txCount}`);
+    return txCount
+}
+
+async function getERC20Transfers() {
+    try {
+        const url = `https://api.basescan.org/api?module=account&action=tokentx&address=${wallet}&sort=desc&apikey=${apiKey}`;
+
+        const response = await axios.get(url);
+
+        if (response.data.status ;!== '1') {
+            console.log('No ERC20 transfers found');
+            return [];
+        }
+
+        const transfers = response.data.result;
+
+        console.log(`ERC20 Transfers Found
